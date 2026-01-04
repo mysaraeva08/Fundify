@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fundify - Add Saving</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a href="index.html" class="nav-btn">🏠 Home</a>
+    <span class="logo">Fundify</span>
+    <a href="#" id="backBtn" class="nav-btn">🔙 Back</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Add New Saving</h1>
+  <form id="addForm">
+    <input type="text" id="name" placeholder="Category Name" required>
+    <input type="number" id="target" placeholder="Target Amount (RM)" min="1" required>
+    <input type="number" id="initial" placeholder="Initial Saved Amount (RM)" min="0" value="0">
+    <button type="submit">Create Tabung</button>
+  </form>
+</main>
+
+<script>
+  const addForm = document.getElementById("addForm");
+  const backBtn = document.getElementById("backBtn");
+
+  // Back button
+  backBtn.addEventListener("click", () => window.history.back());
+
+  addForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    let tabungList = JSON.parse(localStorage.getItem("tabungList")) || [];
+
+    const name = document.getElementById("name").value.trim();
+    const target = Number(document.getElementById("target").value);
+    const initial = Number(document.getElementById("initial").value);
+
+    // Generate new ID
+    const newId = tabungList.length ? Math.max(...tabungList.map(t => t.id)) + 1 : 1;
+
+    const newTabung = {
+      id: newId,
+      name: name,
+      target: target,
+      saved: initial,
+      lastSaved: initial > 0 ? new Date().toISOString().split("T")[0] : "-"
+    };
+
+    tabungList.push(newTabung);
+    localStorage.setItem("tabungList", JSON.stringify(tabungList));
+
+    // Redirect ke index
+    window.location.href = "index.html";
+  });
+</script>
+
+</body>
+</html>

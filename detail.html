@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fundify - Detail</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a href="index.html" class="nav-btn">🏠 Home</a>
+      <span class="logo">Fundify</span>
+      <a href="#" id="backBtn" class="nav-btn">🔙 Back</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 id="tabungName">Category Name</h1>
+    <div class="info-box">
+      <p id="savedInfo">RM 0 out of RM 0</p>
+      <p id="lastSaved">Last Saved: -</p>
+
+      <div class="progress-container">
+        <svg width="150" height="150">
+          <circle class="bg" cx="75" cy="75" r="65"></circle>
+          <circle class="fg" cx="75" cy="75" r="65"></circle>
+        </svg>
+        <span id="progressText"></span>
+      </div>
+
+      <button class="update-btn" id="updateBtn">Update Savings</button>
+    </div>
+  </main>
+
+  <script>
+    // ===== LOAD TABUNG LIST =====
+    let tabungList = JSON.parse(localStorage.getItem("tabungList")) || [];
+
+    // ===== GET TABUNG ID FROM URL =====
+    const params = new URLSearchParams(window.location.search);
+    const tabungId = Number(params.get("id"));
+    let currentTabung = tabungList.find(t => t.id === tabungId);
+
+    // ===== ELEMENTS =====
+    const nameEl = document.getElementById("tabungName");
+    const savedEl = document.getElementById("savedInfo");
+    const lastSavedEl = document.getElementById("lastSaved");
+    const fgCircle = document.querySelector(".fg");
+    const progressText = document.getElementById("progressText");
+    const updateBtn = document.getElementById("updateBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    // ===== FUNCTION TO UPDATE DETAIL PAGE =====
+    function updateDetail(tabung) {
+      nameEl.textContent = tabung.name;
+      savedEl.textContent = `RM ${tabung.saved} out of RM ${tabung.target}`;
+      lastSavedEl.textContent = `Last Saved: ${tabung.lastSaved}`;
+
+      const percent = Math.min((tabung.saved / tabung.target) * 100, 100);
+      const circumference = 2 * Math.PI * 65;
+      fgCircle.style.strokeDasharray = `${(percent / 100) * circumference} ${circumference}`;
+      progressText.textContent = `${Math.floor(percent)}%`;
+    }
+
+    // ===== INIT PAGE =====
+    if(currentTabung){
+      updateDetail(currentTabung);
+
+      // redirect to update page
+      updateBtn.addEventListener("click", () => {
+        window.location.href = `update.html?id=${currentTabung.id}`;
+      });
+    } else {
+      updateBtn.disabled = true;
+      updateBtn.textContent = "No Tabung Selected";
+    }
+
+    // back button
+    backBtn.addEventListener("click", () => window.history.back());
+  </script>
+</body>
+</html>
